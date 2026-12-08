@@ -1,3 +1,12 @@
+> [!IMPORTANT]
+> **This repository is in maintenance mode.**
+>
+> Starting with Apollo Federation 2.15, composition and query planning are [implemented natively in Rust](https://crates.io/crates/apollo-federation) and live in the [apollographql/router](https://github.com/apollographql/router) repository. All new features and bug fixes will land there.
+>
+> The JavaScript packages in this repository (`@apollo/composition`, `@apollo/query-planner`, `@apollo/federation-internals`, and `@apollo/gateway`) will not receive new features.
+>
+> If you are running `@apollo/gateway`, please migrate to the [latest supported version](https://www.apollographql.com/docs/graphos/resources/runtime-release-lifecycle) of Apollo Router. See the [Gateway to Router migration guide](https://www.apollographql.com/docs/graphos/routing/migration/from-gateway) for details.
+
 <img src="https://raw.githubusercontent.com/apollographql/space-kit/main/src/illustrations/svgs/rocket1.svg" width="100%" height="144">
 
 [![CircleCI](https://circleci.com/gh/apollographql/federation/tree/main.svg?style=shield)](https://circleci.com/gh/apollographql/federation/tree/main) [![Netlify Status](https://api.netlify.com/api/v1/badges/3a012f93-2d02-41f7-bb2b-848cf005b831/deploy-status)](https://app.netlify.com/sites/apollo-federation-docs/deploys)
