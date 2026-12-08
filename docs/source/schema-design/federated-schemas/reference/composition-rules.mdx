@@ -443,15 +443,21 @@ The subgraph schemas above do not compose, because their definitions of the `Col
 
 #### Adding values to shared enums
 
-Adding a new value to an enum that's shared across subgraphs can cause problems, because it's challenging to add the value to every subgraph at the same time. If an enum is used as an input type, composition omits any value that isn't defined in every subgraph. If the enum is used as both an input and an output type, composition fails with an `ENUM_VALUE_MISMATCH` error.
+How composition handles a new value in a shared enum depends on how the enum is used:
 
-To add a value incrementally without breaking composition, apply the [`@inaccessible` directive](/graphos/reference/federation/directives#inaccessible) to the new value. Composition skips the consistency check for an `@inaccessible` enum value. The value appears in the supergraph schema, but composition omits it from the API schema, so clients can't use it yet.
+- **Enum as a return type only:** Composition merges the enum by union, so the new value appears as soon as one subgraph defines it.
+- **Enum as an input type only:** Composition merges the enum by intersection, so it omits the new value until every subgraph defines it.
+- **Enum as both return and input type:** The enum must match exactly in every subgraph, so composition fails with an `ENUM_VALUE_MISMATCH` error if the values differ.
+
+It's safe to add a value to an enum that's used only as a return type or only as an input type, because composition still succeeds. Composition emits a hint instead: `INCONSISTENT_ENUM_VALUE_FOR_OUTPUT_ENUM` for a return type only, or `INCONSISTENT_ENUM_VALUE_FOR_INPUT_ENUM` for an input type only. You don't need `@inaccessible` in either case.
+
+If the enum is used as both a return type and an input type, you can add a value incrementally without breaking composition by applying the [`@inaccessible` directive](/graphos/reference/federation/directives#inaccessible) to the new value. Composition skips the consistency check for an `@inaccessible` enum value. The value appears in the supergraph schema, but composition omits it from the API schema, so clients can't use it yet.
 
 To use `@inaccessible`, first make sure you include it in the `import` array of your Federation 2 opt-in declaration:
 
 ```graphql {3} title="Subgraph A"
 extend schema
-  @link(url: "https://specs.apollo.dev/federation/v2.3",
+  @link(url: "https://specs.apollo.dev/federation/v2.15",
         import: ["@key", "@shareable", "@inaccessible"])
 ```
 
