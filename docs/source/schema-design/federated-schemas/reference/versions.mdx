@@ -38,7 +38,7 @@ For a comprehensive changelog for Apollo Federation and its associated libraries
 
 #### `@contact`
 
-Introduced. This directive lets a subgraph declare who owns it. GraphOS displays this [contact info](/graphos/platform/graph-management/manage-subgraphs#contact-info-for-subgraphs) for the subgraph. Previously, subgraphs had to define `@contact` themselves. Now they can import it from the federation spec. Learn more about [`@contact`](/graphos/reference/federation/directives#contact).
+Introduced. This directive lets a subgraph declare who owns it. GraphOS displays this [contact info](/graphos/platform/graph-management/manage-subgraphs#contact-info-for-subgraphs) for the subgraph. Subgraphs can now import this directive from the federation spec. Learn more about [`@contact`](/graphos/reference/federation/directives#contact).
 
 ```graphql showLineNumbers=false disableCopy=true
 directive @contact(name: String!, url: String, description: String) on SCHEMA

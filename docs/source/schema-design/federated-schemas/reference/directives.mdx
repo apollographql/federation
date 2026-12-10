@@ -831,7 +831,7 @@ type Employee implements User @tag(name: "team-admin") {
 directive @contact(name: String!, url: String, description: String) on SCHEMA
 ```
 
-Provides ownership information for a subgraph. GraphOS Studio displays this [contact info](/graphos/platform/graph-management/manage-subgraphs#contact-info-for-subgraphs) on the subgraph's page so other teams know who to reach.
+Provides ownership information for a subgraph. GraphOS Studio displays this information on the subgraph's page so other teams know who to reach. For details, see the [contact info for subgraphs documentation](/graphos/platform/graph-management/manage-subgraphs#contact-info-for-subgraphs).
 
 ```graphql
 extend schema
@@ -840,7 +840,7 @@ extend schema
   @contact(
     name: "Accounts Team"
     url: "https://myteam.slack.com/archives/teams-chat-room-url"
-    description: "send urgent issues to [#oncall](https://yourteam.slack.com/archives/oncall)"
+    description: "Send urgent issues to [#oncall](https://yourteam.slack.com/archives/oncall)"
   )
 ```
 
@@ -870,7 +870,7 @@ Subgraphs that use an earlier federation version can keep defining `@contact` as
 </td>
 <td>
 
-**Required.** The name of the team or person that owns the subgraph.
+Required. The name of the team or person that owns the subgraph.
 
 </td>
 </tr>
