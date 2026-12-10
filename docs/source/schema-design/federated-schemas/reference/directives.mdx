@@ -823,6 +823,91 @@ type Employee implements User @tag(name: "team-admin") {
 </tbody>
 </table>
 
+### `@contact`
+
+<MinVersionBadge version="Federation v2.16" />
+
+```graphql
+directive @contact(name: String!, url: String, description: String) on SCHEMA
+```
+
+Provides ownership information for a subgraph. GraphOS Studio displays this [contact info](/graphos/platform/graph-management/manage-subgraphs#contact-info-for-subgraphs) on the subgraph's page so other teams know who to reach.
+
+```graphql
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.16",
+        import: ["@key", "@contact"])
+  @contact(
+    name: "Accounts Team"
+    url: "https://myteam.slack.com/archives/teams-chat-room-url"
+    description: "send urgent issues to [#oncall](https://yourteam.slack.com/archives/oncall)"
+  )
+```
+
+`@contact` is subgraph metadata only. Composition doesn't include it in the supergraph schema.
+
+Subgraphs that use an earlier federation version can keep defining `@contact` as a custom directive. If you import `@contact` and also keep your own definition, that definition must match the one above.
+
+#### Arguments
+
+<table class="field-table">
+  <thead>
+    <tr>
+      <th>Name /<br/>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+
+<tbody>
+
+<tr class="required">
+<td>
+
+##### `name`
+
+`String!`
+
+</td>
+<td>
+
+**Required.** The name of the team or person that owns the subgraph.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+##### `url`
+
+`String`
+
+</td>
+<td>
+
+A link to reach the owner, such as a team chat channel.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+##### `description`
+
+`String`
+
+</td>
+<td>
+
+Additional details about how to contact the owner. Supports Markdown.
+
+</td>
+</tr>
+
+</tbody>
+</table>
+
 ## Managing custom directives
 
 ### `@composeDirective`

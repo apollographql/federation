@@ -26,6 +26,24 @@ For a comprehensive changelog for Apollo Federation and its associated libraries
 
 - If you maintain a [subgraph-compatible library](/graphos/reference/federation/compatible-subgraphs), consult this article to stay current with recently added directives. All of these directive definitions are also listed in the [subgraph specification](/graphos/reference/federation/subgraph-spec/#subgraph-schema-additions).
 
+## v2.16
+
+<hr/>
+
+| First release | Available in GraphOS? | Minimum router version |
+| ------------- | --------------------- | ---------------------- |
+| **December 2026** | **Yes** | **`2.20.0`** |
+
+#### Directive changes
+
+#### `@contact`
+
+Introduced. This directive lets a subgraph declare who owns it. GraphOS displays this [contact info](/graphos/platform/graph-management/manage-subgraphs#contact-info-for-subgraphs) for the subgraph. Previously, subgraphs had to define `@contact` themselves. Now they can import it from the federation spec. Learn more about [`@contact`](/graphos/reference/federation/directives#contact).
+
+```graphql showLineNumbers=false disableCopy=true
+directive @contact(name: String!, url: String, description: String) on SCHEMA
+```
+
 ## v2.15 (LTS)
 
 <hr/>
