@@ -8,11 +8,9 @@ description: Upgrade your GraphOS Router and build pipeline to Apollo Federation
 
 Apollo Federation 2.0 through 2.14 are deprecated in GraphOS. **Composition on these versions ends on March 31, 2027.** Update your graphs to Federation 2.15 (LTS) or later before that date.
 
-This page is temporary. Apollo removes it after the deprecation period ends.
-
 </Caution>
 
-## What happens on March 31, 2027
+## Scope and impact
 
 This deprecation affects every GraphOS variant whose build pipeline uses a Federation version earlier than 2.15. It also affects any pipeline that composes with an older supergraph binary using [Rover](/rover/).
 
@@ -58,13 +56,13 @@ For the minimum router version that supports each Federation version, see [Feder
 
 <Note>
 
-If you update your build pipeline to Federation 2.15 before you update your router, the build succeeds. However, a router earlier than 2.16 rejects the new supergraph schema and keeps serving the previous one. Schema updates don't go live until you update the router. The failed launch appears on your variant's **Launches** page in GraphOS Studio.
+If you update your build pipeline to Federation 2.15 _before_ you update your router, the build succeeds. However, a router earlier than 2.16 rejects the new supergraph schema and keeps serving the previous one. Schema updates don't go live until you update the router. The failed launch appears on your variant's **Launches** page in GraphOS Studio.
 
 </Note>
 
 ### Step 2: Update your build pipeline to 2.15
 
-Repeat this step for each variant. Use GraphOS Studio unless you compose your supergraph schema with Rover.
+Repeat this step for each graph variant. Use GraphOS Studio unless you compose your supergraph schema with Rover.
 
 #### In GraphOS Studio
 
@@ -81,12 +79,12 @@ If you use [schema checks](/graphos/platform/schema-management/checks), they run
 If you compose with [`rover supergraph compose`](/rover/commands/supergraphs#composing-a-supergraph-schema), set `federation_version` in your `supergraph.yaml` file to a specific 2.15 patch release, then compose again:
 
 ```yaml title="supergraph.yaml"
-federation_version: =2.15.0 #highlight-line
+federation_version: =2.15.8 #highlight-line
 subgraphs:
   # ...
 ```
 
-The value must start with an equals sign (`=`) and specify a patch release (such as `2.15.0`). Specifying only `2.15` returns an error. Use the latest 2.15 patch release listed on the [Federation versions](/graphos/schema-design/federated-schemas/reference/versions#v215-lts) page.
+The value must start with an equals sign (`=`) and specify a patch release (such as `2.15.8`). Specifying only `2.15` returns an error. Use the latest 2.15 patch release listed on the [Federation versions](/graphos/schema-design/federated-schemas/reference/versions#v215-lts) page.
 
 #### If your build fails
 
