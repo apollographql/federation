@@ -1,0 +1,103 @@
+---
+title: Upgrading to Apollo Federation 2.15
+subtitle: Move off Federation 2.0 through 2.14 before March 31, 2027
+description: Upgrade your GraphOS Router and build pipeline to Apollo Federation 2.15 before composition on Federation 2.0 through 2.14 ends on March 31, 2027.
+---
+
+<Caution>
+
+Apollo Federation 2.0 through 2.14 are deprecated in GraphOS. **Composition on these versions ends on March 31, 2027.** Update your graphs to Federation 2.15 (LTS) or later before that date.
+
+This page is temporary. Apollo removes it after the deprecation period ends.
+
+</Caution>
+
+## What happens on March 31, 2027
+
+This deprecation affects every GraphOS variant whose build pipeline uses a Federation version earlier than 2.15. It also affects any pipeline that composes with an older supergraph binary using [Rover](/rover/).
+
+Until March 31, 2027, composition on Federation 2.0 through 2.14 continues to work. GraphOS Studio shows a deprecation notice on affected variants, and build status notifications include the same warning.
+
+On March 31, 2027:
+
+- Builds on variants that use a Federation version earlier than 2.15 fail with an error asking you to update your build pipeline to 2.15 (LTS) or later.
+- Your GraphOS Router keeps serving your existing supergraph schema, so client traffic isn't affected. Schema updates don't go live until you update your build pipeline.
+- Studio no longer offers Federation 2.0 through 2.14 in your variant's build settings.
+
+If you're still using Federation 1, first follow the [Federation 1 to 2 upgrade guide](/graphos/schema-design/federated-schemas/reference/moving-to-federation-2), then return to this page.
+
+## What changes in Federation 2.15
+
+Federation 2.15 is a [long-term support (LTS) release](/graphos/resources/runtime-release-lifecycle). It introduces no new directives and no changes to the supergraph schema your graph produces: a schema that composes on Federation 2.14 composes to a semantically equivalent supergraph on 2.15. It requires GraphOS Router 2.16.0 or later.
+
+Composition in 2.15 is also stricter than in earlier versions, so your first build might report new errors. For details on each new validation, see the [Federation 2.15 changelog](/graphos/schema-design/federated-schemas/reference/versions#v215-lts).
+
+## Update your graph
+
+Update your graph's components in the following order:
+
+1. GraphOS Router
+2. Build pipeline
+3. Subgraph schemas (only to adopt new features)
+
+This order keeps your components compatible with one another. Your router must support at least the Federation version your build pipeline uses, and your build pipeline must support at least the Federation version your subgraph schemas use. For more information, see [Updating graph components](/graphos/platform/graph-management/updates).
+
+Start with a non-production environment before you update your production graphs.
+
+### Step 1: Update GraphOS Router to 2.16.0 or later
+
+GraphOS Router 2.16.0 is the minimum version that can load a supergraph schema composed with Federation 2.15. A router can load supergraph schemas composed with its own Federation version or an older one, but not a newer one. Update to the latest 2.16.x patch release to get the most recent fixes.
+
+Update the router in every environment _before_ you change your build pipeline. Depending on your current setup, take the following actions:
+
+- **If you use Router 1.x:** Complete the [Router 1.x to 2.x upgrade guide](/graphos/routing/upgrade/from-router-v1) first.
+- **If you compose with Federation 1:** GraphOS Router 2.x can't load a Federation 1 supergraph schema. Move your build pipeline to Federation 2 using the [Federation 1 to 2 upgrade guide](/graphos/schema-design/federated-schemas/reference/moving-to-federation-2), then update your router. Your subgraphs can keep their Federation 1 schemas.
+- **If you use the Apollo Runtime container or the Apollo Operator:** Change the image tag to a 2.16 or later release and redeploy. For details, see [Docker](/graphos/routing/self-hosted/containerization/docker) and the [Apollo Operator](/apollo-operator) docs.
+
+For the minimum router version that supports each Federation version, see [Federation version support](/graphos/routing/federation-version-support).
+
+<Note>
+
+If you update your build pipeline to Federation 2.15 before you update your router, the build succeeds. However, a router earlier than 2.16 rejects the new supergraph schema and keeps serving the previous one. Schema updates don't go live until you update the router. The failed launch appears on your variant's **Launches** page in GraphOS Studio.
+
+</Note>
+
+### Step 2: Update your build pipeline to 2.15
+
+Repeat this step for each variant. Use GraphOS Studio unless you compose your supergraph schema with Rover.
+
+#### In GraphOS Studio
+
+1. Open your variant in [GraphOS Studio](https://studio.apollographql.com/?referrer=docs-content) and go to its **Settings** page.
+2. In the **General > Build Pipeline** section, click **Upgrade**.
+3. Select **2.15** from the dropdown and click **Save**.
+
+GraphOS immediately starts a new build using Federation 2.15. If the build succeeds, GraphOS launches the new supergraph schema to your router. Studio automatically uses the latest patch release of the minor version you select, so you receive 2.15 patch releases without further action.
+
+If you use [schema checks](/graphos/platform/schema-management/checks), they run against the new Federation version as soon as you save.
+
+#### With Rover
+
+If you compose with [`rover supergraph compose`](/rover/commands/supergraphs#composing-a-supergraph-schema), set `federation_version` in your `supergraph.yaml` file to a specific 2.15 patch release, then compose again:
+
+```yaml title="supergraph.yaml"
+federation_version: =2.15.0 #highlight-line
+subgraphs:
+  # ...
+```
+
+The value must start with an equals sign (`=`) and specify a patch release (such as `2.15.0`). Specifying only `2.15` returns an error. Use the latest 2.15 patch release listed on the [Federation versions](/graphos/schema-design/federated-schemas/reference/versions#v215-lts) page.
+
+#### If your build fails
+
+Composition in Federation 2.15 catches schema problems that earlier versions allowed. Your router keeps serving the last successful supergraph schema, so you can fix errors without downtime. Each error identifies the line and schema element that caused it. The [Federation 2.15 changelog](/graphos/schema-design/federated-schemas/reference/versions#v215-lts) describes how to resolve each new validation. After you fix the error, publish your subgraph schema again.
+
+### Step 3: Update subgraph schemas only to adopt new features
+
+You don't need to change any subgraph schema to use Federation 2.15. For example, a subgraph schema that links to `federation/v2.3` continues to work with a Federation 2.15 build pipeline.
+
+Change a subgraph schema's `@link` URL only when you want to use a directive introduced in a later Federation version. Before you do, confirm that your [subgraph library supports the directive](/graphos/schema-design/federated-schemas/reference/compatible-subgraphs). For details on the directives introduced in each version, see [Federation versions](/graphos/schema-design/federated-schemas/reference/versions).
+
+## Get help
+
+If you encounter a composition error you can't resolve, or need help planning a router update across many environments, [contact Apollo Support](https://www.apollographql.com/support). Enterprise customers can also reach out to their account team.
