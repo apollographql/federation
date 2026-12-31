@@ -168,3 +168,43 @@ type Product @key(fields: "id", resolvable: false) {
 A stub definition includes only the `@key` fields of an entity.
 In this case, the `Product` type definition only includes the `id` field.
 It also includes `resolvable: false` in the `@key` directive to indicate that this subgraph doesn't define a reference resolver for the `Product` entity.
+
+### How the router fetches a referenced entity
+
+The router calls the subgraph that owns the entity only when a query requests fields that the stub doesn't include. Suppose the Reviews subgraph also has a `Query.latestReviews` field that returns reviews:
+
+```graphql title="Reviews subgraph"
+type Query {
+  latestReviews: [Review!]!
+}
+```
+
+If a query requests only the product's key, the router makes one call, to the Reviews subgraph, because the stub already provides `id`:
+
+```graphql
+query {
+  latestReviews {
+    product {
+      id
+    }
+  }
+}
+```
+
+If a query requests fields that the Products subgraph defines, the router makes two calls:
+
+```graphql
+query {
+  latestReviews {
+    product {
+      name
+      price
+    }
+  }
+}
+```
+
+1. It queries the Reviews subgraph for the reviews, including each product's `__typename` and `id`.
+2. It sends those values to the Products subgraph and gets each product's `name` and `price`.
+
+These two calls run one after the other, because the second call needs the keys that the first call returns. Fetches that don't depend on each other can run in parallel. To see the calls for your own operations, inspect their [query plans](/graphos/schema-design/federated-schemas/reference/query-plans).
